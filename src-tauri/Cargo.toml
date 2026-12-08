@@ -1,6 +1,6 @@
 [package]
 name = "clearwall"
-version = "0.1.0"
+version = "0.1.1"
 description = "ClearWall - Minimalist Windows Native Firewall Manager"
 authors = ["ClearWall"]
 edition = "2024"

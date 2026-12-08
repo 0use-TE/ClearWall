@@ -5,6 +5,7 @@ import type {
   AddProgramRuleRequest,
   FirewallRule,
   RuleSelector,
+  SkipUacStatus,
 } from "../types/firewall";
 
 export function toSelector(rule: FirewallRule): RuleSelector {
@@ -74,4 +75,16 @@ export async function pickExecutableFile(): Promise<string | null> {
     return selected;
   }
   return null;
+}
+
+export async function getSkipUacStatus(): Promise<SkipUacStatus> {
+  return invoke<SkipUacStatus>("get_skip_uac_status");
+}
+
+export async function installSkipUacShortcut(): Promise<SkipUacStatus> {
+  return invoke<SkipUacStatus>("install_skip_uac_shortcut");
+}
+
+export async function removeSkipUacShortcut(): Promise<SkipUacStatus> {
+  return invoke<SkipUacStatus>("remove_skip_uac_shortcut");
 }
