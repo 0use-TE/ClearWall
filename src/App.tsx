@@ -40,11 +40,14 @@ import {
   Add20Regular,
   AppGeneric20Regular,
   ArrowClockwise20Regular,
+  ArrowDownload20Regular,
   Delete20Regular,
   Flash20Regular,
   WeatherMoon20Regular,
   WeatherSunny20Regular,
 } from "@fluentui/react-icons";
+import { getVersion } from "@tauri-apps/api/app";
+import { check, type Update } from "@tauri-apps/plugin-updater";
 import logoImg from "./assets/logo.png";
 import {
   addPortFirewallRule,
@@ -58,6 +61,7 @@ import { AddPortDialog } from "./components/AddPortDialog";
 import { AddProgramDialog } from "./components/AddProgramDialog";
 import { DeleteConfirmDialog } from "./components/DeleteConfirmDialog";
 import { SkipUacDialog } from "./components/SkipUacDialog";
+import { UpdateDialog } from "./components/UpdateDialog";
 import type {
   AddPortRuleRequest,
   AddProgramRuleRequest,
@@ -254,6 +258,12 @@ export default function App({ isDark, onToggleTheme }: AppProps) {
   const [deleteTarget, setDeleteTarget] = useState<FirewallRule | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Updater
+  const [appVersion, setAppVersion] = useState<string>("0.1.2");
+  const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+
   const notify = useCallback(
     (title: string, body?: string, intent: "success" | "error" | "info" = "success") => {
       dispatchToast(
@@ -280,10 +290,47 @@ export default function App({ isDark, onToggleTheme }: AppProps) {
     }
   }, []);
 
+  const checkForUpdate = useCallback(
+    async (silent = false) => {
+      if (checkingUpdate) return;
+      setCheckingUpdate(true);
+      try {
+        const update = await check();
+        if (update) {
+          setAvailableUpdate(update);
+          if (!silent) {
+            setUpdateDialogOpen(true);
+          } else {
+            notify(
+              `发现新版本 v${update.version}`,
+              "点击右下角版本号即可一键更新",
+              "info"
+            );
+          }
+        } else if (!silent) {
+          notify("当前已是最新版本", `ClearWall v${appVersion}`, "info");
+        }
+      } catch (err) {
+        if (!silent) {
+          notify("检查更新失败", String(err), "error");
+        }
+      } finally {
+        setCheckingUpdate(false);
+      }
+    },
+    [appVersion, checkingUpdate, notify]
+  );
+
   useEffect(() => {
+    void getVersion().then(setAppVersion).catch(() => {});
     void checkIsAdmin().then(setIsAdmin).catch(() => setIsAdmin(false));
     void fetchRules();
-  }, [fetchRules]);
+    const timer = window.setTimeout(() => {
+      void checkForUpdate(true);
+    }, 2000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Ctrl+F / Ctrl+K to focus search box
   useEffect(() => {
@@ -719,6 +766,26 @@ export default function App({ isDark, onToggleTheme }: AppProps) {
         <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
           当前显示 {filteredRules.length} 条规则
         </Text>
+
+        {availableUpdate ? (
+          <Button
+            size="small"
+            appearance="subtle"
+            icon={<ArrowDownload20Regular />}
+            onClick={() => setUpdateDialogOpen(true)}
+          >
+            发现新版本 v{availableUpdate.version}
+          </Button>
+        ) : (
+          <Button
+            size="small"
+            appearance="subtle"
+            disabled={checkingUpdate}
+            onClick={() => void checkForUpdate(false)}
+          >
+            {checkingUpdate ? "正在检查更新..." : `v${appVersion} · 检查更新`}
+          </Button>
+        )}
       </footer>
 
       {/* Dialogs */}
@@ -742,6 +809,12 @@ export default function App({ isDark, onToggleTheme }: AppProps) {
         open={skipUacOpen}
         onOpenChange={setSkipUacOpen}
         onNotify={notify}
+      />
+      <UpdateDialog
+        open={updateDialogOpen}
+        currentVersion={appVersion}
+        update={availableUpdate}
+        onOpenChange={setUpdateDialogOpen}
       />
     </div>
   );
