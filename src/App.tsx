@@ -42,7 +42,6 @@ import {
   ArrowClockwise20Regular,
   ArrowDownload20Regular,
   Delete20Regular,
-  Flash20Regular,
   WeatherMoon20Regular,
   WeatherSunny20Regular,
 } from "@fluentui/react-icons";
@@ -60,7 +59,6 @@ import {
 import { AddPortDialog } from "./components/AddPortDialog";
 import { AddProgramDialog } from "./components/AddProgramDialog";
 import { DeleteConfirmDialog } from "./components/DeleteConfirmDialog";
-import { SkipUacDialog } from "./components/SkipUacDialog";
 import { UpdateDialog } from "./components/UpdateDialog";
 import type {
   AddPortRuleRequest,
@@ -254,12 +252,11 @@ export default function App({ isDark, onToggleTheme }: AppProps) {
   // Dialogs
   const [portDialogOpen, setPortDialogOpen] = useState(false);
   const [programDialogOpen, setProgramDialogOpen] = useState(false);
-  const [skipUacOpen, setSkipUacOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<FirewallRule | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   // Updater
-  const [appVersion, setAppVersion] = useState<string>("0.1.2");
+  const [appVersion, setAppVersion] = useState<string>("0.1.3");
   const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -475,15 +472,6 @@ export default function App({ isDark, onToggleTheme }: AppProps) {
           >
             程序规则 (.exe)
           </Button>
-          <Tooltip content="免 UAC 快捷启动设置" relationship="label">
-            <Button
-              appearance="subtle"
-              icon={<Flash20Regular />}
-              onClick={() => setSkipUacOpen(true)}
-            >
-              免 UAC
-            </Button>
-          </Tooltip>
           <Tooltip content="刷新防火墙规则" relationship="label">
             <Button
               appearance="subtle"
@@ -804,11 +792,6 @@ export default function App({ isDark, onToggleTheme }: AppProps) {
         deleting={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
-      />
-      <SkipUacDialog
-        open={skipUacOpen}
-        onOpenChange={setSkipUacOpen}
-        onNotify={notify}
       />
       <UpdateDialog
         open={updateDialogOpen}

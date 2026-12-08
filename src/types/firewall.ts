@@ -42,10 +42,3 @@ export interface AddProgramRuleRequest {
   direction?: "in" | "out" | "both";
   name?: string;
 }
-
-export interface SkipUacStatus {
-  taskExists: boolean;
-  shortcutExists: boolean;
-  currentExe: string;
-  shortcutPath: string;
-}

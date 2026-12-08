@@ -1,8 +1,6 @@
 mod firewall;
-mod uac_shortcut;
 
 use firewall::{AddPortRuleRequest, AddProgramRuleRequest, FirewallRuleDto, RuleSelector};
-use uac_shortcut::SkipUacStatus;
 
 #[tauri::command]
 fn check_is_admin() -> bool {
@@ -46,27 +44,6 @@ async fn add_program_firewall_rule(
         .map_err(|e| format!("后台任务执行失败: {}", e))?
 }
 
-#[tauri::command]
-async fn get_skip_uac_status() -> Result<SkipUacStatus, String> {
-    tauri::async_runtime::spawn_blocking(uac_shortcut::get_status)
-        .await
-        .map_err(|e| format!("后台任务执行失败: {}", e))?
-}
-
-#[tauri::command]
-async fn install_skip_uac_shortcut() -> Result<SkipUacStatus, String> {
-    tauri::async_runtime::spawn_blocking(uac_shortcut::install_shortcut)
-        .await
-        .map_err(|e| format!("后台任务执行失败: {}", e))?
-}
-
-#[tauri::command]
-async fn remove_skip_uac_shortcut() -> Result<SkipUacStatus, String> {
-    tauri::async_runtime::spawn_blocking(uac_shortcut::remove_shortcut)
-        .await
-        .map_err(|e| format!("后台任务执行失败: {}", e))?
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -81,9 +58,6 @@ pub fn run() {
             delete_firewall_rule,
             add_port_firewall_rule,
             add_program_firewall_rule,
-            get_skip_uac_status,
-            install_skip_uac_shortcut,
-            remove_skip_uac_shortcut,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
